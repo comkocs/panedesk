@@ -12,7 +12,7 @@ function Form(props: SubagentProps) {
   const { t } = props
   const form = props.useSubagentPresets(value => value)
   const language = props.useSubagentLocale(value => value.active === 'zh' ? 'zh' : 'en')
-  const [draft, setDraft] = useState<{ value: SubagentPresets; revision: number | undefined }>()
+  const [draft, setDraft] = useState<SubagentPresets>()
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
@@ -26,18 +26,23 @@ function Form(props: SubagentProps) {
   const emptyModel: SubagentModel = { provider: '', model: '', effort: '', size: 'large' }
   const [picks, setPicks] = useState<Record<keyof SubagentPresets['tiers'], SubagentModel>>({ a: emptyModel, b: emptyModel, c: emptyModel })
   if (form.status !== 'ready' || !form.value) return <p>{t(form.status === 'loading' ? 'loading' : 'error')}</p>
-  const stored = draft?.value ?? form.value.subagentPresets
+  const stored = draft ?? form.value.subagentPresets
   const value = { ...stored, tiers: { a: readSubagentTier(stored.tiers.a), b: readSubagentTier(stored.tiers.b), c: readSubagentTier(stored.tiers.c) } }
   const disabled = busy || !form.writable
-  const change = (next: SubagentPresets) => { setDraft({ value: next, revision: draft ? draft.revision : form.revision }); setSaved(false) }
+  const change = (next: SubagentPresets) => { setDraft(next); setSaved(false); setError('') }
   const changeTier = (key: keyof SubagentPresets['tiers'], next: Partial<SubagentTier>) => change({ ...value, tiers: { ...value.tiers, [key]: { ...value.tiers[key], ...next } } })
   const persist = async (next: SubagentPresets) => {
     setBusy(true); setSaved(false); setError('')
     try {
-      if (!await props.saveSubagentPresets({ ...next, language }, draft ? draft.revision : form.revision)) throw new Error(t('presetSaveFailed'))
+      if (!await props.saveSubagentPresets({ ...next, language })) throw new Error(t('presetSaveFailed'))
       setDraft(undefined); setSaved(true)
     } catch (reason) { setError(String(reason)) }
     finally { setBusy(false) }
+  }
+  const save = () => {
+    const pending = subagentTiers.filter(key => picks[key].model)
+    if (pending.length) setError(t('subagentPending', { tiers: pending.map(key => t(`tier_${key}`)).join(language === 'zh' ? '、' : ', ') }))
+    else void persist(value)
   }
   const openMenu = (tier: keyof SubagentPresets['tiers'], kind: 'model' | 'effort') => {
     setBusy(true); setError('')
@@ -82,7 +87,7 @@ function Form(props: SubagentProps) {
             anchor={<Button variant="outline" size="sm" title={sizeLabel} disabled={disabled} aria-label={`${t(`tier_${key}`)} ${t('subagentSize')}`} aria-haspopup="menu" aria-expanded={menu?.tier === key && menu.kind === 'size'}
               onClick={() => setMenu({ tier: key, kind: 'size' })}><span>{sizeLabel}</span></Button>}
             onSelect={size => { changePick({ size: size as SubagentModel['size'] }); setMenu(undefined) }} />}
-          <Button variant="outline" size="sm" disabled={disabled || !pick.model} onClick={() => changeTier(key, { models: [...tier.models, { ...pick, size: value.sizes.enabled ? pick.size : 'all' }] })}>{t('subagentAdd')}</Button>
+          <Button variant="outline" size="sm" disabled={disabled || !pick.model} onClick={() => { changeTier(key, { models: [...tier.models, { ...pick, size: value.sizes.enabled ? pick.size : 'all' }] }); setPicks({ ...picks, [key]: { ...emptyModel, size: pick.size } }) }}>{t('subagentAdd')}</Button>
         </div>
         <div className={css.modelList}>{bands.map(size => {
           const choices = tier.models.map((model, index) => ({ model, index })).filter(({ model }) => !value.sizes.enabled || model.size === 'all' || model.size === size)
@@ -117,7 +122,7 @@ function Form(props: SubagentProps) {
     </section>
     <div className={css.footer}>
       <div className={presetCss.actions}>
-        <Button variant="primary" size="sm" disabled={disabled} onClick={() => { void persist(value) }}>{t('save')}</Button>
+        <Button variant="primary" size="sm" disabled={disabled} onClick={save}>{t('save')}</Button>
         <Button variant="outline" size="sm" disabled={disabled} onClick={() => { setPicks({ a: emptyModel, b: emptyModel, c: emptyModel }); void persist(subagentDefaults) }}>{t('restoreDefault')}</Button>
         {saved && <span className={presetCss.saved} role="status" onAnimationEnd={() => setSaved(false)}>{t('subagentSaved')}</span>}
       </div>

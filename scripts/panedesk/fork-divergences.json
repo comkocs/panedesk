@@ -16986,6 +16986,19 @@
           "scripts/panedesk/fork-divergences.json"
         ]
       }
+    },
+    {
+      "id": "send-now-interrupts-running-step",
+      "description": "Send now on a queued message interrupts the running step",
+      "origin": "Panedesk conversation queue",
+      "reason": "Send now waited for the current model step to finish, so a long reasoning step kept running for minutes before the message reached the model.",
+      "match": {
+        "type": "behavior",
+        "paths": [
+          "packages/core/agent/src/queue-mutation.ts",
+          "scripts/panedesk/fork-divergences.json"
+        ]
+      }
     }
   ]
 }

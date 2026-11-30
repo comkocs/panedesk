@@ -12,7 +12,7 @@ export interface SubagentInjected {
     subagentPresets: ConfigForm<{ subagentPresets: SubagentPresets }>
     subagentLocale: HostObservable<LocaleSnapshot>
   }
-  saveSubagentPresets: (value: SubagentPresets, revision: number | undefined) => Promise<boolean>
+  saveSubagentPresets: (value: SubagentPresets) => Promise<boolean>
   loadSubagentModels: () => Promise<ModelCatalog['groups']>
 }
 

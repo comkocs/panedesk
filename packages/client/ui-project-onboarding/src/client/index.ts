@@ -52,7 +52,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
     }))
     const subagentFace = (): SubagentInjected => ({
       hooks: { subagentPresets: subagents, subagentLocale: ctx.locale },
-      saveSubagentPresets: (value, revision) => subagents.mutate([{ op: 'set', path: ['subagentPresets'], value }], revision),
+      saveSubagentPresets: value => subagents.mutate([{ op: 'set', path: ['subagentPresets'], value }]),
       loadSubagentModels: async () => {
         const result = await ctx.remote.session.modelCatalog()
         if (!result.ok) throw new Error(result.error.message)

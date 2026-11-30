@@ -36,9 +36,8 @@ export function mutateAgentQueue(agent: Agent, id: MessageId, action: QueueMutat
       return { kind: agent.inbox.replace(id, freezeMessage({ ...message, content: [...action.content] })) ? 'applied' : 'missing' }
     case 'steer':
       if (queued === undefined || agent.status !== 'running') return { kind: 'steer-unavailable' }
-      agent.inbox.remove(id)
-      agent.steer(message)
-      return { kind: 'applied' }
+      // Send now interrupts the running step instead of waiting for its boundary.
+      return { kind: (agent as Agent & AgentInputScheduler).reprioritize?.(id, 'immediate') ? 'applied' : 'missing' }
     case 'reprioritize': {
       if (!('reprioritize' in agent) || typeof agent.reprioritize !== 'function') return { kind: 'unsupported' }
       const scheduler = agent as Agent & AgentInputScheduler
