@@ -7,6 +7,10 @@
 - Subagent presets: saving while a tier still has a model selected but not added now says so instead of dropping the selection, and a refused save can be retried without reopening the form.
 - Conversation queue: Send now interrupts the running step, including a long reasoning step, instead of waiting for it to finish.
 
+### Changed
+
+- Subagent presets: the system prompt now states that the presets set in Panedesk settings take precedence over subagent instructions in AGENTS.md or other project files.
+
 ## 2.0.19
 
 ### Fixed

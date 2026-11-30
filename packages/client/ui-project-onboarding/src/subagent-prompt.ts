@@ -12,7 +12,7 @@ export function subagentPrompt(presets: VolatileSnapshot<SubagentPresets>, subag
   if (!presets.enabled) return ''
   const language = presets.language
   const copy = delegationCopy[language]
-  const lines = [`## ${copy.promptTitle}`]
+  const lines = [`## ${copy.promptTitle}`, copy.precedence]
   const modelList = (models: readonly SubagentModel[]) => {
     const choices = models.map(model => `subagent: provider=${JSON.stringify(model.provider)}, model=${JSON.stringify(model.model)}, ${model.effort ? `effort=${JSON.stringify(model.effort)}` : `effort: ${copy.defaultEffort}`}`)
     return choices.length ? `${choices.length > 1 ? `${copy.modelPriority}: ` : ''}${choices.join(' → ')}` : copy.chooseModel
