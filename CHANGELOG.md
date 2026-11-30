@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.20
+
+### Fixed
+
+- Subagent presets: saving while a tier still has a model selected but not added now says so instead of dropping the selection, and a refused save can be retried without reopening the form.
+- Conversation queue: Send now interrupts the running step, including a long reasoning step, instead of waiting for it to finish.
+
 ## 2.0.19
 
 ### Fixed
