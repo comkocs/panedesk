@@ -10,6 +10,7 @@
 ### Changed
 
 - Subagent presets: the system prompt now states that the presets set in Panedesk settings take precedence over subagent instructions in AGENTS.md or other project files.
+- System prompt: main sessions get a short rule for saving memory into a handoff file as facts and pointers and for giving a one-line opening prompt that points to it; subagents do not get this section.
 
 ## 2.0.19
 
